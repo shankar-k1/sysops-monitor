@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SysOps Monitor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background-color: #0f172a; color: #e2e8f0; }
+        .card { background-color: #1e293b; border-radius: 0.5rem; padding: 1.5rem; }
+    </style>
+</head>
+<body class="font-sans antialiased">
+    <div class="min-h-screen flex flex-col">
+        <header class="bg-slate-900 border-b border-slate-800 p-4 shadow-md">
+            <div class="container mx-auto flex justify-between items-center">
+                <h1 class="text-2xl font-bold bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">
+                    SysOps Monitor
+                </h1>
+                <nav>
+                    <a href="/" class="text-slate-300 hover:text-white px-3 py-2">Dashboard</a>
+                    <a href="/alerts_view" class="text-slate-300 hover:text-white px-3 py-2">Alerts</a>
+                </nav>
+            </div>
+        </header>
+
+        <main class="flex-grow container mx-auto p-6">
+            {% block content %}{% endblock %}
+        </main>
+        
+        <footer class="bg-slate-900 border-t border-slate-800 p-4 text-center text-slate-500 text-sm">
+            SysOps Monitor &copy; 2026
+        </footer>
+    </div>
+</body>
+</html>

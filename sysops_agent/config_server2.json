@@ -1,0 +1,12 @@
+{
+    "server_url": "http://localhost:8000",
+    "server_id": "test-secondserver",
+    "log_paths": [
+        "d:/AI/sysops-monitor/test_logs/app.log"
+    ],
+    "cleanup_paths": [
+        "d:/AI/sysops-monitor/test_logs/dumps"
+    ],
+    "storage_threshold_percent": 90,
+    "check_interval_seconds": 5
+}

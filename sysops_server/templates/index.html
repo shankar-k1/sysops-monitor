@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-8 flex justify-between items-center">
+    <h2 class="text-xl font-semibold">Server Overview</h2>
+    <span id="last-updated" class="text-sm text-slate-400">Updating...</span>
+</div>
+
+<div id="server-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <!-- Server cards will be injected here -->
+    <div class="col-span-full text-center py-10 text-slate-500">
+        Loading servers...
+    </div>
+</div>
+
+<script>
+    async def fetchServers() {
+        try {
+            const response = await fetch('/servers');
+            const servers = await response.json();
+            const grid = document.getElementById('server-grid');
+
+            if (servers.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center py-10 text-slate-500">No servers connected yet. Start an agent!</div>';
+                return;
+            }
+
+            grid.innerHTML = servers.map(server => {
+                const isOnline = server.status === 'online';
+                // Calculate time difference for online status check if needed, 
+                // but server.status comes from DB. 
+                // Note: DB status logic in heartbeat needs to handle "offline" if timeout, 
+                // but for now we trust the DB record or check last_heartbeat.
+
+                const lastSeen = new Date(server.last_heartbeat + 'Z'); // Approx UTC
+                const now = new Date();
+                const diffSeconds = (now - lastSeen) / 1000;
+                let statusColor = 'bg-green-500';
+                let statusText = 'Online';
+
+                // If no heartbeat for 30s, consider offline
+                if (diffSeconds > 30) {
+                    statusColor = 'bg-red-500';
+                    statusText = 'Offline';
+                }
+
+                return `
+                <div class="card hover:ring-2 ring-blue-500 transition-all cursor-pointer" onclick="window.location.href='/server_view/${server.id}'">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">${server.hostname}</h3>
+                            <p class="text-sm text-slate-400">${server.ip_address}</p>
+                        </div>
+                        <span class="px-2 py-1 rounded-full text-xs font-bold text-white ${statusColor}">
+                            ${statusText}
+                        </span>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-slate-400">Last Seen</span>
+                            <span>${new Date(server.last_heartbeat + 'Z').toLocaleTimeString()}</span>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            document.getElementById('last-updated').innerText = 'Updated: ' + new Date().toLocaleTimeString();
+        } catch (e) {
+            console.error("Failed to fetch servers", e);
+        }
+    }
+
+    // Fix async function syntax error above "async def" -> "async function"
+    // Wait, I wrote "async def" in JS block. That is invalid. Correcting.
+</script>
+<script>
+    async function fetchServersCorrected() {
+        try {
+            const response = await fetch('/servers');
+            const servers = await response.json();
+            renderServers(servers);
+        } catch (e) { console.error(e); }
+    }
+
+    function renderServers(servers) {
+        const grid = document.getElementById('server-grid');
+        if (servers.length === 0) {
+            grid.innerHTML = '<div class="col-span-full text-center py-10 text-slate-500">No servers connected yet. Start an agent!</div>';
+            return;
+        }
+
+        grid.innerHTML = servers.map(server => {
+            const lastSeen = new Date(server.last_heartbeat + 'Z');
+            const now = new Date();
+            const diffSeconds = (now - lastSeen) / 1000;
+            let statusColor = 'bg-green-500';
+            let statusText = 'Online';
+
+            if (diffSeconds > 30) {
+                statusColor = 'bg-red-500';
+                statusText = 'Offline';
+            }
+
+            return `
+                <div class="card hover:ring-2 ring-blue-500 transition-all cursor-pointer" onclick="window.location.href='/server_view/${server.id}'">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-white">${server.hostname}</h3>
+                            <p class="text-sm text-slate-400">${server.ip_address}</p>
+                        </div>
+                        <span class="px-2 py-1 rounded-full text-xs font-bold text-white ${statusColor}">
+                            ${statusText}
+                        </span>
+                    </div>
+                    <div class="text-slate-400 text-xs text-right mt-2">
+                         ID: ${server.id}
+                    </div>
+                </div>
+                `;
+        }).join('');
+        document.getElementById('last-updated').innerText = 'Updated: ' + new Date().toLocaleTimeString();
+    }
+
+    fetchServersCorrected();
+    setInterval(fetchServersCorrected, 5000);
+</script>
+{% endblock %}

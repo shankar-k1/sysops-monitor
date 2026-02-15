@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-6">
+    <h2 class="text-3xl font-bold text-white">Active Alerts</h2>
+</div>
+
+<div class="card">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm text-slate-400">
+            <thead class="bg-slate-800 text-slate-200 uppercase font-medium">
+                <tr>
+                    <th class="px-4 py-3">Time</th>
+                    <th class="px-4 py-3">Server ID</th>
+                    <th class="px-4 py-3">Message</th>
+                    <th class="px-4 py-3">Status</th>
+                </tr>
+            </thead>
+            <tbody id="alerts-table-body" class="divide-y divide-slate-700">
+                <!-- Alerts injected here -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    async function fetchAlerts() {
+        try {
+            const response = await fetch('/alerts');
+            const alerts = await response.json();
+
+            const alertsHtml = alerts.map(alert => `
+                <tr class="hover:bg-slate-800 transition-colors">
+                    <td class="px-4 py-3">${new Date(alert.timestamp + 'Z').toLocaleString()}</td>
+                    <td class="px-4 py-3">${alert.server_id}</td>
+                    <td class="px-4 py-3 text-red-400 font-semibold">${alert.message}</td>
+                    <td class="px-4 py-3">
+                        <span class="px-2 py-0.5 rounded text-xs font-bold ${alert.resolved ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}">
+                            ${alert.resolved ? 'Resolved' : 'Active'}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+            document.getElementById('alerts-table-body').innerHTML = alertsHtml;
+
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    fetchAlerts();
+    setInterval(fetchAlerts, 5000);
+</script>
+{% endblock %}
